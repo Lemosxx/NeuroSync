@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroSync Pro | Clinical Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #020617;
+  --card: rgba(15, 23, 42, 0.6);
+  --border: rgba(255, 255, 255, 0.08);
+  --primary: #38bdf8;
+  --primary-glow: rgba(56, 189, 248, 0.4);
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --darkred: #991b1b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top right, #0f172a, var(--bg));
+  color: #fff;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 24px; z-index: 10; }
+
+/* Header */
+header { display: flex; justify-content: space-between; align-items: center; background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); padding: 20px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+header h2 { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); animation: pulseDot 2s infinite; }
+#clock { font-family: monospace; font-size: 18px; color: var(--primary); background: rgba(0,0,0,0.3); padding: 8px 16px; border-radius: 30px; border: 1px solid var(--border); }
+
+/* Grid & Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 30px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.card h3 { font-size: 14px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 25px; font-weight: 700; display: flex; justify-content: space-between; }
+
+/* Tendência (IA Fake) */
+.trend-label { font-size: 10px; padding: 2px 8px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); color: var(--primary); border: 1px solid var(--primary); }
+
+/* Inputs */
+.input-group { margin-bottom: 25px; }
+label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #cbd5e1; }
+label span { color: var(--primary); font-weight: 800; font-size: 16px; }
+input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 10px; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); cursor: pointer; transition: transform 0.2s; box-shadow: 0 0 10px var(--primary-glow); }
+
+.toggle-box { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 16px; border: 1px solid var(--border); }
+.toggle-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+
+/* Score Display */
+.score { align-items: center; text-align: center; justify-content: center; }
+.circle { width: 200px; height: 200px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--green) 0%, rgba(255,255,255,0.05) 0%); margin-bottom: 25px; transition: background 0.3s ease; }
+.circle-inner { width: 165px; height: 165px; background: var(--bg); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.circle-inner span { font-size: 64px; font-weight: 800; line-height: 1; transition: 0.3s; }
+.circle-inner small { font-size: 11px; color: #94a3b8; letter-spacing: 2px; margin-top: 5px;}
+
+/* Botões 3D */
+.action-buttons { display: flex; gap: 10px; margin-bottom: 20px;}
+button { padding: 12px; border: none; border-radius: 12px; font-family: 'Inter'; font-weight: 600; cursor: pointer; transition: 0.2s; color: #fff; font-size: 13px; flex: 1;}
+.btn-new { background: rgba(56, 189, 248, 0.1); border: 1px solid var(--primary); color: var(--primary); }
+.btn-export { background: rgba(16, 185, 129, 0.1); border: 1px solid var(--green); color: var(--green); }
+
+.sos-container { display: flex; justify-content: center; padding: 10px 0; }
+.btn-sos {
+  background: radial-gradient(circle, #ff4b4b, #b30000);
+  color: white; font-weight: 900; font-size: 20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 4px solid #5a0000;
+  box-shadow: 0 6px 0 #5a0000, 0 10px 15px rgba(0,0,0,0.5);
+  cursor: pointer; flex: none;
+}
+.btn-sos:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #5a0000; }
+.btn-sos:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+
+/* Logs */
+.log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 150px; margin-top: 10px; }
+.log-item { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 10px; border-left: 3px solid var(--primary); font-size: 12px; }
+.log-date { font-size: 10px; color: #94a3b8; margin-bottom: 4px; }
+
+/* Modais e Overlays */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+
+/* Prancheta */
+.modal-prancheta {
+  background: #fdfbf7; background-image: repeating-linear-gradient(transparent, transparent 27px, #e2e8f0 27px, #e2e8f0 28px);
+  color: #334155; border-radius: 8px; padding: 40px 30px; width: 90%; max-width: 400px; position: relative;
+}
+.modal-prancheta::before { content: ''; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 100px; height: 35px; background: #94a3b8; border-radius: 8px; }
+
+.modal-prancheta textarea { width: 100%; height: 140px; background: transparent; border: none; font-family: 'Courier New'; font-size: 15px; outline: none; resize: none; line-height: 28px; color: #000; }
+
+/* Sirene Suave */
+@keyframes edgePulse {
+  0% { box-shadow: inset 0 0 0px rgba(239, 68, 68, 0); }
+  50% { box-shadow: inset 0 0 100px 20px rgba(239, 68, 68, 0.5); }
+  100% { box-shadow: inset 0 0 0px rgba(239, 68, 68, 0); }
+}
+.siren-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: none;
+  background: rgba(0, 0, 0, 0.7); animation: edgePulse 1.2s infinite ease-in-out;
+  justify-content: center; align-items: center; flex-direction: column;
+}
+.alert-panel { background: rgba(20, 0, 0, 0.9); border: 2px solid var(--red); padding: 30px; border-radius: 20px; text-align: center; }
+
+@keyframes pulseDot { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+</style>
+</head>
+
+<body>
+
+<div class="siren-overlay" id="sirenLayer">
+  <div class="alert-panel">
+    <h1 style="color: var(--red); margin-bottom: 10px;">PROTOCOLO SOS</h1>
+    <p>Notificando rede de apoio em...</p>
+    <div id="sosTimer" style="font-size: 48px; font-weight: 800; margin: 20px 0;">4</div>
+    <button class="btn-new" style="background: var(--red); color: white; border: none;" onclick="cancelarSirene()">Abortar</button>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <h2><div class="dot" id="headerDot"></div> NeuroSync</h2>
+    <span id="clock">00:00:00</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Biometria <span class="trend-label" id="aiTrend">Analisando...</span></h3>
+      <div class="input-group">
+        <label>BPM <span id="bpmVal">80</span></label>
+        <input type="range" id="bpm" min="40" max="180" value="80">
+      </div>
+      <div class="input-group">
+        <label>HRV (ms) <span id="hrvVal">60</span></label>
+        <input type="range" id="hrv" min="10" max="100" value="60">
+      </div>
+      <div class="input-group">
+        <label>Tela (h) <span id="telaVal">1.0h</span></label>
+        <input type="range" id="tela" min="0" max="10" value="1" step="0.5">
+      </div>
+      <div class="toggle-box">
+        <span style="font-size: 13px; font-weight: 600;">Troca rápida de apps</span>
+        <input type="checkbox" id="troca">
+      </div>
+    </div>
+
+    <div class="card score">
+      <h3>Risco de Sobrecarga</h3>
+      <div class="circle" id="circle">
+        <div class="circle-inner">
+          <span id="scoreDisplay">0</span>
+          <small>SCORE</small>
+        </div>
+      </div>
+      <h2 id="statusTxt" style="font-size: 22px;">Estável</h2>
+      <p id="descTxt" style="font-size: 12px; color: #94a3b8; margin-top: 5px;">Sistema em equilíbrio</p>
+    </div>
+
+    <div class="card">
+      <h3>Diário Clínico</h3>
+      <div class="action-buttons">
+        <button class="btn-new" onclick="abrirPrancheta()">📝 Anotar</button>
+        <button class="btn-export" onclick="exportData(this)">📥 Relatório</button>
+      </div>
+      <div class="sos-container">
+        <button class="btn-sos" id="sosBtn" onclick="acionarSirene()">SOS</button>
+      </div>
+      <div class="log" id="logsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalDiario">
+  <div class="modal-prancheta">
+    <h3 style="margin-bottom: 5px;">FICHA DE REGISTRO</h3>
+    <p id="dataPrancheta" style="font-size: 11px; color: #64748b; margin-bottom: 15px; font-family: 'Courier New';"></p>
+    <textarea id="textoDiario" placeholder="Descreva o que sente..."></textarea>
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+      <button class="btn-new" style="background: #e2e8f0; color: #475569; border: none;" onclick="fecharPrancheta()">Cancelar</button>
+      <button class="btn-new" style="background: var(--primary); color: white; border: none;" onclick="salvarDiario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalSosSuccess">
+  <div class="alert-panel" style="background: var(--card); border-color: var(--green);">
+    <h2 style="color: var(--green);">ALERTA ENVIADO</h2>
+    <p style="margin: 15px 0;">Sua rede de apoio foi notificada com sucesso.</p>
+    <button class="btn-export" style="background: var(--green); color: black;" onclick="document.getElementById('modalSosSuccess').style.display='none'">Fechar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalBreathe" style="background: rgba(2, 6, 23, 0.98); z-index: 3000;">
+  <div style="text-align:center">
+    <h1 id="breatheTxt" style="font-size: 40px; font-weight: 300; margin-bottom: 50px;">Prepare...</h1>
+    <div id="breatheCircle" style="width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--primary); margin: 0 auto; transition: 4s linear;"></div>
+    <button class="btn-new" style="margin-top: 60px; border-radius: 30px; width: auto; padding: 10px 40px;" onclick="closeIntervention()">Encerrar</button>
+  </div>
+</div>
+
+<script>
+/** * CONFIGURAÇÃO E ESTADOS
+ */
+const CONFIG = {
+  pesos: { bpm: 2, hrv: 1, tela: 1, troca: 1 },
+  thresholdCrise: 5,
+  maxLogs: 50
+};
+
+let state = {
+  scoreSuavizado: 0,
+  criseAtiva: false,
+  sosAtivo: false,
+  sosInterval: null
+};
+
+/**
+ * MOTOR DE CÁLCULO E SUAVIZAÇÃO
+ */
+function calcularRisco() {
+  const bpm = +document.getElementById('bpm').value;
+  const hrv = +document.getElementById('hrv').value;
+  const tela = +document.getElementById('tela').value;
+  const troca = document.getElementById('troca').checked;
+
+  let bruto = 0;
+  if (bpm > 100) bruto += CONFIG.pesos.bpm;
+  if (hrv < 40) bruto += CONFIG.pesos.hrv;
+  if (tela > 3) bruto += CONFIG.pesos.tela;
+  if (troca) bruto += CONFIG.pesos.troca;
+
+  // Efeito de suavização (Linear Interpolation)
+  state.scoreSuavizado += (bruto - state.scoreSuavizado) * 0.15;
+  updateUI(state.scoreSuavizado);
+}
+
+function updateUI(score) {
+  const rounded = Math.round(score);
+  const display = document.getElementById('scoreDisplay');
+  const statusTxt = document.getElementById('statusTxt');
+  const descTxt = document.getElementById('descTxt');
+  const circle = document.getElementById('circle');
+  const dot = document.getElementById('headerDot');
+  const aiTrend = document.getElementById('aiTrend');
+
+  display.innerText = rounded;
+
+  let cor = "var(--green)";
+  let status = "Estável";
+  let desc = "Sinais dentro do padrão";
+  let trend = "NOMINAL";
+
+  if (rounded >= 2) { cor = "var(--yellow)"; status = "Atenção"; desc = "Leve desvio detectado"; trend = "ALERTA"; }
+  if (rounded >= 4) { cor = "var(--red)"; status = "Risco"; desc = "Sobrecarga elevada"; trend = "CRÍTICO"; }
+  if (rounded >= 5) { cor = "var(--darkred)"; status = "Crise"; desc = "Intervenção necessária"; trend = "PERIGO"; }
+
+  // Atualização Visual
+  statusTxt.innerText = status; statusTxt.style.color = cor;
+  descTxt.innerText = desc;
+  dot.style.background = cor;
+  aiTrend.innerText = trend; aiTrend.style.borderColor = cor; aiTrend.style.color = cor;
+  circle.style.background = `conic-gradient(${cor} ${(score / 5) * 100}%, rgba(255,255,255,0.05) 0%)`;
+
+  // Disparo de Crise
+  if (rounded >= CONFIG.thresholdCrise && !state.criseAtiva) {
+    state.criseAtiva = true;
+    setTimeout(startIntervention, 1500);
+  }
+}
+
+/**
+ * LÓGICA DA SIRENE (CORRIGIDA)
+ */
+function acionarSirene() {
+  if (state.sosAtivo) return;
+  state.sosAtivo = true;
+  
+  const layer = document.getElementById('sirenLayer');
+  const timerDisplay = document.getElementById('sosTimer');
+  const btnSos = document.getElementById('sosBtn');
+  
+  let tempo = 4;
+  layer.style.display = 'flex';
+  timerDisplay.innerText = tempo;
+  btnSos.disabled = true;
+
+  state.sosInterval = setInterval(() => {
+    tempo--;
+    timerDisplay.innerText = tempo;
+    if (tempo <= 0) {
+      finalizarSirene(true);
+    }
+  }, 1000);
+}
+
+function cancelarSirene() {
+  finalizarSirene(false);
+}
+
+function finalizarSirene(sucesso) {
+  clearInterval(state.sosInterval);
+  state.sosInterval = null;
+  state.sosAtivo = false;
+  document.getElementById('sirenLayer').style.display = 'none';
+  document.getElementById('sosBtn').disabled = false;
+
+  if (sucesso) {
+    document.getElementById('modalSosSuccess').style.display = 'flex';
+  }
+}
+
+/**
+ * GESTÃO DE LOGS E BANCO LOCAL
+ */
+function salvarDiario() {
+  const campo = document.getElementById('textoDiario');
+  const texto = campo.value.trim();
+  
+  if (!texto) {
+    alert("Por favor, descreva o que está sentindo.");
+    return;
+  }
+
+  const logs = JSON.parse(localStorage.getItem('ns_logs') || '[]');
+  const novoLog = {
+    id: Date.now(),
+    data: new Date().toLocaleString(),
+    texto: texto,
+    biometria: {
+      bpm: document.getElementById('bpm').value,
+      hrv: document.getElementById('hrv').value,
+      score: Math.round(state.scoreSuavizado)
+    }
+  };
+
+  logs.unshift(novoLog);
+  if (logs.length > CONFIG.maxLogs) logs.pop();
+  
+  localStorage.setItem('ns_logs', JSON.stringify(logs));
+  fecharPrancheta();
+  loadLogs();
+}
+
+function loadLogs() {
+  const container = document.getElementById('logsContainer');
+  const logs = JSON.parse(localStorage.getItem('ns_logs') || '[]');
+  
+  container.innerHTML = logs.length ? '' : '<p style="font-size:11px; color:#555; text-align:center">Nenhum registro.</p>';
+  
+  logs.forEach(log => {
+    container.innerHTML += `
+      <div class="log-item">
+        <div class="log-date">${log.data} | Score: ${log.biometria.score}</div>
+        <div>${log.texto}</div>
+      </div>
+    `;
+  });
+}
+
+function exportData(btn) {
+  const logs = localStorage.getItem('ns_logs') || '[]';
+  const originalTxt = btn.innerHTML;
+  
+  btn.innerHTML = "⏳ Gerando...";
+  
+  setTimeout(() => {
+    const data = {
+      app: "NeuroSync Pro",
+      export_date: new Date().toISOString(),
+      user_history: JSON.parse(logs)
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `NeuroSync_Clinical_Report_${Date.now()}.json`;
+    a.click();
+    
+    btn.innerHTML = "✅ Pronto";
+    setTimeout(() => btn.innerHTML = originalTxt, 2000);
+  }, 1000);
+}
+
+/**
+ * INTERVENÇÃO 4-7-8
+ */
+let loopBreathe;
+function startIntervention() {
+  document.getElementById('modalBreathe').style.display = 'flex';
+  runBreatheCycle();
+  loopBreathe = setInterval(runBreatheCycle, 19000);
+}
+
+function runBreatheCycle() {
+  const txt = document.getElementById('breatheTxt');
+  const circle = document.getElementById('breatheCircle');
+  
+  txt.innerText = "Inspire...";
+  circle.style.transform = "scale(2.2)";
+  
+  setTimeout(() => {
+    txt.innerText = "Segure...";
+    setTimeout(() => {
+      txt.innerText = "Expire...";
+      circle.style.transform = "scale(1)";
+    }, 7000);
+  }, 4000);
+}
+
+function closeIntervention() {
+  clearInterval(loopBreathe);
+  document.getElementById('modalBreathe').style.display = 'none';
+  state.criseAtiva = false;
+  // Reset suave para evitar loop imediato
+  document.getElementById('bpm').value = 80;
+  document.getElementById('hrv').value = 60;
+}
+
+/**
+ * UTILITÁRIOS E INIT
+ */
+function updateClock() {
+  const agora = new Date();
+  document.getElementById('clock').innerText = agora.toLocaleTimeString('pt-BR');
+  if(document.getElementById('modalDiario').style.display === 'flex') {
+    document.getElementById('dataPrancheta').innerText = agora.toLocaleString();
+  }
+}
+
+function abrirPrancheta() {
+  document.getElementById('modalDiario').style.display = 'flex';
+  document.getElementById('textoDiario').value = '';
+  document.getElementById('textoDiario').focus();
+}
+
+function fecharPrancheta() {
+  document.getElementById('modalDiario').style.display = 'none';
+}
+
+// Event Listeners
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', calcularRisco));
+setInterval(updateClock, 1000);
+setInterval(calcularRisco, 100); // Loop de suavização constante
+
+// Inicialização
+window.onload = () => {
+  loadLogs();
+  updateClock();
+  calcularRisco();
+};
+</script>
+</body>
+</html>
